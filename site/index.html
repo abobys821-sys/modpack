@@ -25,7 +25,6 @@
   #winter{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   body{user-select:none}
   #ball{position:fixed;left:16px;bottom:64px;z-index:3}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -109,10 +108,9 @@ setInterval(check, 60000);
 <script>
 (() => {
   const cv = document.getElementById("winter"), c = cv.getContext("2d"), btn = document.getElementById("ball");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W, H, G, balls = [], man = null, heap = null, held = null;
   let mx = innerWidth / 2, my = 0;
-  const flakes = Array.from({length: calm ? 0 : 170}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.6 + .6, p: Math.random() * 7}));
+  const flakes = Array.from({length: 170}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.6 + .6, p: Math.random() * 7}));
   function resize() {
     const d = devicePixelRatio || 1;
     W = innerWidth; H = innerHeight; G = H - 55; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
