@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наш модпак</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#15181d;color:#e8e8e8;max-width:720px;margin:0 auto;padding:24px}
+  a{color:#7ddc84}
+  .btn{display:inline-block;background:#3fa34d;color:#fff;border:0;border-radius:8px;padding:12px 18px;margin:0 8px 8px 0;font:inherit;text-decoration:none;cursor:pointer}
+  #banner{background:#4a3b12;border-radius:8px;padding:12px;white-space:pre-line}
+  li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #2c3038;overflow-wrap:anywhere}
+  ul{list-style:none;padding:0}
+</style>
+</head>
+<body>
+<h1>Наш модпак</h1>
+<p id="status">Загружаю…</p>
+<div id="banner" hidden></div>
+<p>
+  <a class="btn" href="modpack.zip" download>Скачать все моды</a>
+  <button class="btn" id="notify">Включить уведомления</button>
+</p>
+<ul id="list"></ul>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "modpack-seen";
+let shown = null;
+
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+
+function changes(old, now) {
+  const before = new Map(old.mods.map(m => [m.name, m.hash]));
+  const after = new Set(now.mods.map(m => m.name));
+  const lines = [];
+  for (const m of now.mods) {
+    if (!before.has(m.name)) lines.push("+ " + m.name);
+    else if (before.get(m.name) !== m.hash) lines.push("~ " + m.name);
+  }
+  for (const name of before.keys()) if (!after.has(name)) lines.push("− " + name);
+  return lines;
+}
+
+async function check() {
+  let data;
+  try {
+    const r = await fetch("mods.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json();
+  } catch {
+    $("status").textContent = "Не получилось загрузить список, попробую ещё раз.";
+    return;
+  }
+  const old = shown || load();
+  if (old && old.version !== data.version) {
+    const text = changes(old, data).join("\n");
+    $("banner").hidden = false;
+    $("banner").textContent = "Модпак обновлён!\n" + text;
+    document.title = "Обновление! — Наш модпак";
+    if (window.Notification && Notification.permission === "granted")
+      new Notification("Модпак обновлён!", { body: text });
+  }
+  shown = data;
+  save(data);
+  $("status").textContent = "Модов: " + data.mods.length + " · обновлено " + new Date(data.updated).toLocaleString("ru-RU");
+  $("list").replaceChildren(...data.mods.map(m => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "mods/" + encodeURIComponent(m.name);
+    a.download = m.name;
+    a.textContent = m.name;
+    const s = document.createElement("span");
+    s.textContent = (m.size / 1048576).toFixed(1) + " МБ";
+    li.append(a, s);
+    return li;
+  }));
+}
+
+$("notify").onclick = async () => {
+  if (!window.Notification) return alert("Этот браузер не поддерживает уведомления");
+  const p = await Notification.requestPermission();
+  $("notify").textContent = p === "granted" ? "Уведомления включены" : "Уведомления запрещены в браузере";
+};
+if (window.Notification && Notification.permission === "granted") $("notify").textContent = "Уведомления включены";
+
+check();
+setInterval(check, 60000);
+</script>
+</body>
+</html>
