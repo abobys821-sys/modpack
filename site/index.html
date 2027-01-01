@@ -23,7 +23,8 @@
   li{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;border-bottom:1px solid rgba(190,220,255,.15);overflow-wrap:anywhere;transition:background .2s,transform .2s;animation:rise .5s ease both}
   li:hover{background:rgba(160,205,255,.14);transform:translateX(6px)}
   #winter{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-  #ball{position:fixed;left:16px;bottom:16px;z-index:3}
+  body{user-select:none}
+  #ball{position:fixed;left:16px;bottom:64px;z-index:3}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -109,21 +110,83 @@ setInterval(check, 60000);
 (() => {
   const cv = document.getElementById("winter"), c = cv.getContext("2d"), btn = document.getElementById("ball");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W, H, balls = [], born = 0;
+  let W, H, G, balls = [], man = null, heap = null, held = null;
+  let mx = innerWidth / 2, my = 0;
   const flakes = Array.from({length: calm ? 0 : 170}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.6 + .6, p: Math.random() * 7}));
   function resize() {
     const d = devicePixelRatio || 1;
-    W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+    W = innerWidth; H = innerHeight; G = H - 55; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+    if (man) man.x = Math.min(man.x, W - 60);
   }
   addEventListener("resize", resize); resize();
+
+  // Два комка рядом сами лепятся в снеговика, большой всегда снизу
+  function build(a, b) {
+    const [base, head] = a.r >= b.r ? [a, b] : [b, a];
+    balls = balls.filter(q => q !== a && q !== b);
+    man = {x: Math.max(60, Math.min(W - 60, base.x)), R: Math.max(30, base.r), r: Math.max(20, Math.min(head.r, base.r * .75)),
+           scarf: false, t: performance.now(), from: {x: head.x, y: head.y}};
+  }
+  const headY = () => G - man.R * 2 - man.r * .75;
+
+  function drop(b) {
+    if (man && Math.abs(b.x - man.x) < man.R && b.y < G - man.R) {
+      balls = balls.filter(q => q !== b);
+      if (!man.scarf) man.scarf = true;
+      else { heap = {x: man.x, t: performance.now()}; man = null; }
+      return;
+    }
+    const other = !man && balls.find(q => q !== b && Math.abs(q.x - b.x) < q.r + b.r + 15);
+    if (other) build(other, b);
+  }
+
+  const inside = e => e.target.closest && e.target.closest("main, button");
+  const find = (x, y) => balls.find(b => Math.hypot(b.x - x, b.y - y) < b.r + 14);
+  addEventListener("pointerdown", e => {
+    if (inside(e)) return;
+    const x = e.clientX, y = e.clientY;
+    held = find(x, y);
+    if (!held && y > G - 35) {
+      if (balls.length > 5) balls.shift();
+      held = {x, y: G - 8, r: 8, vy: 0};
+      balls.push(held);
+    }
+    mx = x; my = y;
+  });
+  addEventListener("pointermove", e => {
+    const dx = e.clientX - mx;
+    mx = e.clientX; my = e.clientY;
+    if (!held) return;
+    if (my > G - held.r * 2 - 20) {        // катим по снегу: комок растёт
+      held.r = Math.min(58, held.r + Math.abs(dx) * .09);
+      held.y = G - held.r;
+    } else held.y = my;                    // подняли в воздух
+    held.x = Math.max(held.r, Math.min(W - held.r, mx));
+    held.vy = 0;
+  });
+  const release = () => { if (held) { const b = held; held = null; drop(b); } };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    if (!inside(e) && (t.clientY > G - 35 || find(t.clientX, t.clientY))) e.preventDefault();
+  }, {passive: false});
+
+  // Кнопка для тех, кому неудобно катать самому
+  btn.onclick = () => {
+    const x = man ? man.x : Math.max(70, W - 130);
+    const b = {x: balls.length && !man ? balls[0].x : x, y: man ? headY() - 90 : G - 200, r: man ? 20 : balls.length ? 30 : 48, vy: 0};
+    balls.push(b);
+    drop(b);
+  };
 
   function sphere(x, y, r) {
     const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
     g.addColorStop(0, "#fff"); g.addColorStop(.6, "#dbe9f7"); g.addColorStop(1, "#8faccb");
     c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
     c.fillStyle = "rgba(255,255,255,.8)";
-    for (let i = 0; i < 40; i++) {
-      const a = i * 2.4, q = Math.sqrt(i / 40) * r * .88;
+    for (let i = 0; i < 30; i++) {
+      const a = i * 2.4 + x / r, q = Math.sqrt(i / 30) * r * .85;
       c.fillRect(x + Math.cos(a) * q, y + Math.sin(a) * q, 1.4, 1.4);
     }
   }
@@ -132,36 +195,37 @@ setInterval(check, 60000);
     c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke();
   }
   function dot(x, y, r) {
-    const g = c.createRadialGradient(x - r * .3, y - r * .3, 0, x, y, r);
-    g.addColorStop(0, "#667"); g.addColorStop(1, "#111"); c.fillStyle = g;
-    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-  }
-  function face(x, y, by, k, t) {
-    c.globalAlpha = k;
-    const wave = Math.sin(t / 300) * 8;
-    line("#6b4529", 5, [[x - 42, by - 12], [x - 85, by - 40 + wave], [x - 100, by - 34 + wave]]);
-    line("#6b4529", 3, [[x - 80, by - 37 + wave], [x - 88, by - 55 + wave]]);
-    line("#6b4529", 5, [[x + 42, by - 12], [x + 85, by - 36], [x + 97, by - 55]]);
-    line("#6b4529", 3, [[x + 83, by - 35], [x + 100, by - 34]]);
-    dot(x - 12, y - 9, 4.5); dot(x + 12, y - 9, 4.5);
-    for (let i = -2; i <= 2; i++) dot(x + i * 7, y + 18 - i * i * 1.5, 2.4);
-    dot(x, by - 22, 5); dot(x, by - 2, 5); dot(x, by + 18, 5);
-    c.fillStyle = "#f28c28"; c.beginPath(); c.moveTo(x, y - 3); c.lineTo(x + 34, y + 5); c.lineTo(x, y + 8); c.fill();
-    line("#c9303e", 11, [[x - 24, y + 31], [x, y + 36], [x + 24, y + 31]]);
-    line("#c9303e", 11, [[x + 12, y + 35], [x + 20 + wave / 3, y + 66]]);
-    c.fillStyle = "#1c2030";
-    c.fillRect(x - 30, y - 33, 60, 8); c.fillRect(x - 19, y - 67, 38, 36);
-    c.fillStyle = "#c9303e"; c.fillRect(x - 19, y - 42, 38, 7);
-    c.globalAlpha = 1;
+    c.fillStyle = "#151a26"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
   }
 
-  btn.onclick = () => {
-    if (balls.length === 2) { balls = []; btn.textContent = "Слепить комок"; return; }
-    balls.push({t: performance.now()});
-    if (balls.length === 2) { born = performance.now(); btn.textContent = "Слепить заново"; }
-    else btn.textContent = "Ещё один комок";
-    if (calm) draw(performance.now() + 5000);
-  };
+  function snowman(t) {
+    const join = Math.min(1, (t - man.t) / 800), e = join * join * (3 - 2 * join);
+    const {x, R, r} = man, by = G - R, hy = headY();
+    sphere(x, by, R);
+    const px = man.from.x + (x - man.from.x) * e, py = man.from.y + (hy - man.from.y) * e - Math.sin(join * Math.PI) * 80;
+    sphere(px, py, r);
+    if (join < 1) return;
+    const a = Math.min(1, (t - man.t - 800) / 500), wave = Math.sin(t / 300) * 7;
+    c.globalAlpha = a;
+    line("#6b4529", 4, [[x - R * .8, by - R * .3], [x - R - 28, by - R * .8 + wave], [x - R - 42, by - R * .7 + wave]]);
+    line("#6b4529", 4, [[x + R * .8, by - R * .3], [x + R + 28, by - R * .8], [x + R + 38, by - R * 1.15]]);
+    // глаза и нос поворачиваются за курсором
+    const ang = Math.atan2(my - hy, mx - x), lx = Math.cos(ang) * r * .14, ly = Math.sin(ang) * r * .1;
+    dot(x - r * .3 + lx, hy - r * .22 + ly, r * .11); dot(x + r * .3 + lx, hy - r * .22 + ly, r * .11);
+    for (let i = -2; i <= 2; i++) dot(x + i * r * .17 + lx, hy + r * .52 - i * i * r * .04 + ly, r * .06);
+    c.fillStyle = "#f28c28"; c.beginPath();
+    c.moveTo(x + lx * 2, hy - r * .06); c.lineTo(x + (Math.cos(ang) < 0 ? -1 : 1) * Math.max(.5, Math.abs(Math.cos(ang))) * r * 1.05, hy + r * .1 + Math.sin(ang) * r * .5);
+    c.lineTo(x + lx * 2, hy + r * .2); c.fill();
+    dot(x, by - R * .4, R * .09); dot(x, by, R * .09); dot(x, by + R * .4, R * .09);
+    if (man.scarf) {
+      line("#c9303e", r * .35, [[x - r * .75, hy + r * .78], [x, hy + r], [x + r * .75, hy + r * .78]]);
+      line("#c9303e", r * .35, [[x + r * .4, hy + r], [x + r * .6 + wave / 3, hy + r * 2]]);
+      c.fillStyle = "#1c2030";
+      c.fillRect(x - r, hy - r * 1.02, r * 2, r * .25); c.fillRect(x - r * .6, hy - r * 2, r * 1.2, r);
+      c.fillStyle = "#c9303e"; c.fillRect(x - r * .6, hy - r * 1.25, r * 1.2, r * .23);
+    }
+    c.globalAlpha = 1;
+  }
 
   function draw(t) {
     c.clearRect(0, 0, W, H);
@@ -171,33 +235,36 @@ setInterval(check, 60000);
       if (f.y > 1) { f.y = -.01; f.x = Math.random(); }
       c.beginPath(); c.arc(f.x * W, f.y * H, f.r, 0, 7); c.fill();
     }
-    const g = c.createLinearGradient(0, H - 60, 0, H);
-    g.addColorStop(0, "#eef6ff"); g.addColorStop(1, "#a9c4e2"); c.fillStyle = g;
-    c.beginPath(); c.moveTo(0, H); c.lineTo(0, H - 30);
-    c.quadraticCurveTo(W * .25, H - 62, W * .55, H - 30); c.quadraticCurveTo(W * .8, H - 8, W, H - 42);
+    const g = c.createLinearGradient(0, G - 10, 0, H);
+    g.addColorStop(0, "#f4f9ff"); g.addColorStop(1, "#a9c4e2"); c.fillStyle = g;
+    c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, G - 6 + Math.sin(x / 90) * 5);
     c.lineTo(W, H); c.fill();
 
-    if (balls.length) {
-      const k = Math.min(1, W / 600) * .35 + .65;
-      const x = Math.max(110, W - 150), ground = H - 95;
-      c.save(); c.translate(x, ground); c.scale(k, k);
-      const grow = b => 1 - Math.pow(1 - Math.min(1, (t - b.t) / 700), 3);
-      const join = balls.length === 2 ? Math.min(1, Math.max(0, (t - born - 700) / 900)) : 0;
-      const ease = join * join * (3 - 2 * join);
-      const a = balls[0], ax = -110 * (balls.length === 2 ? 0 : 1) * k;
-      const bodyX = balls.length === 2 ? -110 * k * (1 - ease) : ax;
-      sphere(bodyX, 0, 56 * grow(a));
-      if (balls.length === 2) {
-        const hx = 0, hy = -82 * ease - Math.sin(join * Math.PI) * 90;
-        sphere(hx, hy, 38 * grow(balls[1]));
-        const show = Math.min(1, Math.max(0, (t - born - 1650) / 600));
-        if (show > 0) face(0, -82, 0, show, t);
+    if (heap) {
+      const k = (t - heap.t) / 4000;
+      if (k >= 1) heap = null;
+      else {
+        const h = 90 * (1 - k);
+        c.fillStyle = "#eef6ff"; c.beginPath(); c.moveTo(heap.x - 130, G + 5);
+        c.bezierCurveTo(heap.x - 50, G, heap.x - 35, G - h, heap.x, G - h);
+        c.bezierCurveTo(heap.x + 35, G - h, heap.x + 50, G, heap.x + 130, G + 5); c.fill();
       }
-      c.restore();
     }
-    if (!calm) requestAnimationFrame(draw);
+    if (man) snowman(t);
+    for (const b of balls) {
+      if (b !== held && b.y < G - b.r) {
+        b.vy += .6; b.y = Math.min(G - b.r, b.y + b.vy);
+      }
+      sphere(b.x, b.y, b.r);
+    }
+    if (!balls.length && !man && !heap) {
+      c.fillStyle = "#33547a"; c.font = "14px system-ui,sans-serif"; c.textAlign = "center";
+      c.fillText("Зажмите на снегу и катайте комок", W / 2, H - 20);
+    }
+    requestAnimationFrame(draw);
   }
-  draw(0);
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
