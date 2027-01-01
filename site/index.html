@@ -127,14 +127,14 @@ setInterval(check, 60000);
   }
   const headY = () => G - man.R * 2 - man.r * .75;
 
+  // Отпущенный комок сам встаёт на место, где бы его ни оставили
   function drop(b) {
-    if (man && Math.abs(b.x - man.x) < man.R && b.y < G - man.R) {
-      balls = balls.filter(q => q !== b);
-      if (!man.scarf) man.scarf = true;
-      else { heap = {x: man.x, t: performance.now()}; man = null; }
+    if (b.r < 18) { balls = balls.filter(q => q !== b); return; }   // случайный клик
+    if (man) {
+      if (!man.scarf) { man.scarf = true; balls = balls.filter(q => q !== b); }
       return;
     }
-    const other = !man && balls.find(q => q !== b && Math.abs(q.x - b.x) < q.r + b.r + 15);
+    const other = balls.find(q => q !== b && q.r >= 18);
     if (other) build(other, b);
   }
 
@@ -143,6 +143,11 @@ setInterval(check, 60000);
   addEventListener("pointerdown", e => {
     if (inside(e)) return;
     const x = e.clientX, y = e.clientY;
+    // клик левой кнопкой по снеговику ломает его
+    if (man && e.button === 0 && Math.abs(x - man.x) < man.R && y > headY() - man.r * 2 && y < G) {
+      heap = {x: man.x, t: performance.now()}; man = null; return;
+    }
+    if (e.button !== 0) return;
     held = find(x, y);
     if (!held && y > G - 35) {
       if (balls.length > 5) balls.shift();
