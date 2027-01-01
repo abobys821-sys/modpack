@@ -114,7 +114,7 @@ setInterval(check, 60000);
 <script>
 (() => {
   const cv = document.getElementById("winter"), c = cv.getContext("2d"), btn = document.getElementById("ball");
-  let W, H, G, balls = [], man = null, heap = null, held = null;
+  let W, H, G, balls = [], men = [], heap = null, held = null;
   let mx = innerWidth / 2, my = 0;
   const flakes = Array.from({length: 170}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.6 + .6, p: Math.random() * 7}));
   // Текстуры 16x16 рисуются кодом
@@ -150,26 +150,30 @@ setInterval(check, 60000);
   function resize() {
     const d = devicePixelRatio || 1;
     W = innerWidth; H = innerHeight; G = H - 80; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingEnabled = false;
-    if (man) man.x = Math.min(man.x, W - 60);
+    for (const m of men) m.x = Math.min(m.x, W - 60);
   }
   addEventListener("resize", resize); resize();
 
-  // Два комка рядом сами лепятся в снеговика, большой всегда снизу
+  // Два комка лепятся в снеговика, большой всегда снизу
+  function freeX(x) {
+    const ok = v => v >= 60 && v <= W - 60 && men.every(m => Math.abs(m.x - v) > 130);
+    for (let d = 0; d < W; d += 20) for (const v of [x - d, x + d]) if (ok(v)) return v;
+    return Math.max(60, Math.min(W - 60, x));
+  }
   function build(a, b) {
     const [base, head] = a.r >= b.r ? [a, b] : [b, a];
     balls = balls.filter(q => q !== a && q !== b);
-    man = {x: Math.max(60, Math.min(W - 60, base.x)), R: Math.max(30, base.r), r: Math.max(20, Math.min(head.r, base.r * .75)),
-           scarf: false, t: performance.now(), from: {x: head.x, y: head.y}};
+    if (men.length >= 8) men.shift();
+    men.push({x: freeX(base.x), R: Math.max(30, base.r), r: Math.max(20, Math.min(head.r, base.r * .75)),
+              scarf: false, t: performance.now(), from: {x: head.x, y: head.y}});
   }
-  const headY = () => G - man.R * 2 - man.r * .75;
+  const headY = m => G - m.R * 2 - m.r * .75;
 
-  // Отпущенный комок сам встаёт на место, где бы его ни оставили
+  // Следующий комок после снеговика даёт ему шарф, потом можно лепить нового
   function drop(b) {
     if (b.r < 18) { balls = balls.filter(q => q !== b); return; }   // случайный клик
-    if (man) {
-      if (!man.scarf) { man.scarf = true; balls = balls.filter(q => q !== b); }
-      return;
-    }
+    const bare = men.find(m => !m.scarf);
+    if (bare) { bare.scarf = true; balls = balls.filter(q => q !== b); return; }
     const other = balls.find(q => q !== b && q.r >= 18);
     if (other) build(other, b);
   }
@@ -180,8 +184,9 @@ setInterval(check, 60000);
     if (inside(e)) return;
     const x = e.clientX, y = e.clientY;
     // клик левой кнопкой по снеговику ломает его
-    if (man && e.button === 0 && Math.abs(x - man.x) < man.R && y > headY() - man.r * 2 && y < G) {
-      heap = {x: man.x, t: performance.now()}; man = null; return;
+    const hit = e.button === 0 && men.find(m => Math.abs(x - m.x) < m.R && y > headY(m) - m.r * 2 && y < G);
+    if (hit) {
+      heap = {x: hit.x, t: performance.now()}; men = men.filter(m => m !== hit); return;
     }
     if (e.button !== 0) return;
     held = find(x, y);
@@ -213,8 +218,9 @@ setInterval(check, 60000);
 
   // Кнопка для тех, кому неудобно катать самому
   btn.onclick = () => {
-    const x = man ? man.x : Math.max(70, W - 130);
-    const b = {x: balls.length && !man ? balls[0].x : x, y: man ? headY() - 90 : G - 200, r: man ? 20 : balls.length ? 30 : 48, vy: 0};
+    const bare = men.find(m => !m.scarf), loose = balls.find(q => q.r >= 18);
+    const x = bare ? bare.x : loose ? loose.x : freeX(W - 130);
+    const b = {x, y: bare ? headY(bare) - 90 : G - 200, r: bare ? 20 : loose ? 30 : 48, vy: 0};
     balls.push(b);
     drop(b);
   };
@@ -235,9 +241,9 @@ setInterval(check, 60000);
     for (let i = 0; i <= 8; i++) box(x1 + (x2 - x1) * i / 8 - 3, y1 + (y2 - y1) * i / 8 - 3, 7, 7, i % 2 ? "#6b4a2b" : "#55391f");
   }
 
-  function snowman(t) {
+  function snowman(man, t) {
     const join = Math.min(1, (t - man.t) / 800), e = join * join * (3 - 2 * join);
-    const {x, R, r} = man, by = G - R, hy = headY();
+    const {x, R, r} = man, by = G - R, hy = headY(man);
     cube(x, by, R);
     cube(man.from.x + (x - man.from.x) * e, man.from.y + (hy - man.from.y) * e - Math.sin(join * Math.PI) * 80, r);
     if (join < 1) return;
@@ -305,14 +311,14 @@ setInterval(check, 60000);
           for (let j = -(rows - i); j < rows - i; j++) block(SNOW, heap.x + j * 24, G - (i + 1) * 18, 24, 18);
       }
     }
-    if (man) snowman(t);
+    for (const m of men) snowman(m, t);
     for (const b of balls) {
       if (b !== held && b.y < G - b.r) {
         b.vy += .6; b.y = Math.min(G - b.r, b.y + b.vy);
       }
       cube(b.x, b.y, b.r);
     }
-    if (!balls.length && !man && !heap) {
+    if (!balls.length && !men.length && !heap) {
       c.fillStyle = "#fff"; c.font = "14px MC,monospace"; c.textAlign = "center";
       c.fillText("Зажмите на снегу и катайте комок", W / 2, H - 16);
     }
