@@ -5,35 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наш модпак</title>
 <style>
-  @font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;src:url(pixelify-sans-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-  @font-face{font-family:"Pixelify Sans";font-weight:600;font-display:swap;src:url(pixelify-sans-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-  @font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;src:url(pixelify-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-  @font-face{font-family:"Pixelify Sans";font-weight:600;font-display:swap;src:url(pixelify-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-  :root{--night:#101a3a;--dusk:#2d3f73;--snow:#eef4ff;--stone:#6f7686;--lantern:#ffc857;--pine:#1f5c4a}
+  @font-face{font-family:"MC";src:url(minecraft-rus.ttf) format("truetype");font-display:swap}
   *{box-sizing:border-box}
-  html{background:var(--night)}
-  body{font-family:"Pixelify Sans",system-ui,monospace;color:var(--snow);margin:0;min-height:100vh;padding:28px 16px 300px;user-select:none;
-       background:linear-gradient(var(--night),var(--dusk)) fixed}
+  html{background:#0b1230}
+  body{font-family:"MC",monospace;color:#fff;margin:0;min-height:100vh;padding:28px 16px 320px;user-select:none;line-height:1.35;
+       background:linear-gradient(#0b1230,#26386b 75%,#46598f) fixed}
   main{position:relative;z-index:1;max-width:720px;margin:0 auto}
-  h1{margin:0 0 4px;font-size:clamp(2.4rem,9vw,4rem);font-weight:600;line-height:1.1;text-shadow:4px 4px 0 #050a1c}
-  #status{margin:0 0 20px;color:#b9c8ee}
-  .btn{display:inline-block;font:inherit;font-size:1.3rem;letter-spacing:.5px;color:#fff;text-decoration:none;cursor:pointer;
-       background:var(--stone);border:3px solid #0a0d18;box-shadow:inset 3px 3px 0 #a9b0c0,inset -3px -3px 0 #474d5c;padding:12px 18px;margin:0 8px 10px 0}
-  .btn:hover{background:#7d8ac0;color:#ffffa8}
-  .btn:active{box-shadow:inset -3px -3px 0 #a9b0c0,inset 3px 3px 0 #474d5c}
-  .btn:focus-visible,a:focus-visible{outline:3px solid var(--lantern);outline-offset:2px}
-  #banner{border:3px solid var(--lantern);background:#3a2f16;color:#ffe3a3;padding:12px;margin-bottom:12px;white-space:pre-line}
-  ul{list-style:none;margin:12px 0 0;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;
-     background:#c3c8d4;border:3px solid #0a0d18;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #6b7183}
-  #status,ul,#banner{font-family:system-ui,sans-serif}
-  ul:empty::after{content:"Пока пусто. Добавьте моды в папку mods.";grid-column:1/-1;color:#222a3d;text-align:center;padding:18px}
-  li{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:104px;padding:10px;background:#8b91a3;
-     box-shadow:inset 3px 3px 0 #4a5064,inset -3px -3px 0 #e8ebf2;overflow-wrap:anywhere;user-select:text}
-  li:hover{background:#a6adc2}
-  li a{color:#0d1226;font-weight:600;text-decoration:none}
-  li span{align-self:flex-end;font-size:.85rem;color:#0d1226}
+  h1{margin:0 0 8px;font-weight:400;font-size:clamp(2.2rem,9vw,4rem);text-shadow:.08em .08em 0 #1b1b1b}
+  #status{margin:0 0 20px;color:#d5d5d5;text-shadow:2px 2px 0 #222}
+  .btn{display:inline-block;font:inherit;font-size:1.1rem;color:#fff;text-shadow:2px 2px 0 #333;text-decoration:none;cursor:pointer;
+       background:#777 var(--stone) repeat;background-size:48px;image-rendering:pixelated;border:2px solid #000;
+       box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -4px 0 rgba(0,0,0,.4);padding:13px 18px;margin:0 8px 10px 0}
+  .btn:hover{color:#ffffa0;filter:brightness(1.12) sepia(.25) hue-rotate(185deg) saturate(2.2)}
+  .btn:active{box-shadow:inset -2px -2px 0 rgba(255,255,255,.45),inset 2px 4px 0 rgba(0,0,0,.4)}
+  .btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  #banner{border:3px solid #ffd24a;background:rgba(0,0,0,.75);color:#ffff55;padding:12px;margin-bottom:12px;white-space:pre-line}
+  ul{list-style:none;margin:12px 0 0;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px;
+     background:#c6c6c6;border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555}
+  ul:empty::after{content:"Пока пусто. Добавьте моды в папку mods.";grid-column:1/-1;color:#404040;text-align:center;padding:18px}
+  li{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:112px;padding:10px;background:#8b8b8b;
+     box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff;overflow-wrap:anywhere;user-select:text;font-size:.9rem}
+  li::before{content:"";width:32px;height:32px;background:var(--crate) 0/32px;image-rendering:pixelated}
+  li:hover{background:#a8a8a8}
+  li a{color:#fff;text-shadow:2px 2px 0 #3f3f3f;text-decoration:none}
+  li span{align-self:flex-end;text-shadow:2px 2px 0 #3f3f3f}
   #winter{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-  #ball{position:fixed;left:16px;bottom:72px;z-index:3}
+  #ball{position:fixed;left:16px;bottom:96px;z-index:3}
 </style>
 </head>
 <body>
@@ -120,9 +117,39 @@ setInterval(check, 60000);
   let W, H, G, balls = [], man = null, heap = null, held = null;
   let mx = innerWidth / 2, my = 0;
   const flakes = Array.from({length: 170}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.6 + .6, p: Math.random() * 7}));
+  // Текстуры 16x16 рисуются кодом
+  function texture(colors, paint, seed = 7) {
+    const t = document.createElement("canvas"), g = t.getContext("2d"); t.width = t.height = 16;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      g.fillStyle = colors[rnd() * colors.length | 0]; g.fillRect(x, y, 1, 1);
+    }
+    if (paint) paint(g, rnd);
+    return t;
+  }
+  const SNOW = texture(["#f7fbff", "#eef5ff", "#e4edfb", "#ffffff", "#f2f7ff"]);
+  const DIRT = texture(["#79553a", "#8a6244", "#6a4a32", "#966c4a", "#5c402c", "#7f5a3e"], null, 11);
+  const GROUND = texture(["#fff"], (g, rnd) => {
+    g.drawImage(DIRT, 0, 0);
+    for (let x = 0; x < 16; x++) { const h = 4 + (rnd() * 3 | 0); g.drawImage(SNOW, x, 0, 1, h, x, 0, 1, h); }
+  }, 5);
+  const LEAVES = texture(["#1e4d33", "#28603f", "#163a27", "#32704a", "#0f2b1d"], null, 23);
+  const LOG = texture(["#5a4028"], (g, rnd) => {
+    for (let x = 0; x < 16; x++) { g.fillStyle = ["#3f2c1b", "#5a4028", "#6d4f33", "#4b3522"][rnd() * 4 | 0]; g.fillRect(x, 0, 1, 16); }
+  }, 31);
+  const STONE = texture(["#6f6f6f", "#7c7c7c", "#878787", "#737373"], null, 41);
+  const CRATE = texture(["#b08850", "#a57d47", "#bb945c"], g => {
+    g.fillStyle = "#6b4c28"; for (const y of [0, 7, 15]) g.fillRect(0, y, 16, 1);
+    g.fillRect(0, 0, 1, 16); g.fillRect(15, 0, 1, 16);
+  }, 53);
+  const css = document.documentElement.style;
+  css.setProperty("--stone", `url(${STONE.toDataURL()})`);
+  css.setProperty("--crate", `url(${CRATE.toDataURL()})`);
+  const stars = Array.from({length: 60}, (_, i) => [(i * 137.5 % 100) / 100, (i * 61.8 % 70) / 100]);
+
   function resize() {
     const d = devicePixelRatio || 1;
-    W = innerWidth; H = innerHeight; G = H - 55; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
+    W = innerWidth; H = innerHeight; G = H - 80; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingEnabled = false;
     if (man) man.x = Math.min(man.x, W - 60);
   }
   addEventListener("resize", resize); resize();
@@ -192,90 +219,90 @@ setInterval(check, 60000);
     drop(b);
   };
 
-  function sphere(x, y, r) {
-    const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-    g.addColorStop(0, "#fff"); g.addColorStop(.6, "#dbe9f7"); g.addColorStop(1, "#8faccb");
-    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-    c.fillStyle = "rgba(255,255,255,.8)";
-    for (let i = 0; i < 30; i++) {
-      const a = i * 2.4 + x / r, q = Math.sqrt(i / 30) * r * .85;
-      c.fillRect(x + Math.cos(a) * q, y + Math.sin(a) * q, 1.4, 1.4);
-    }
+  const box = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  function block(img, x, y, w, h = w) {
+    c.drawImage(img, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   }
-  function line(color, width, pts) {
-    c.strokeStyle = color; c.lineWidth = width; c.lineCap = c.lineJoin = "round";
-    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.stroke();
+  function cube(x, y, r) {
+    const d = r * 2;
+    block(SNOW, x - r, y - r, d);
+    box(x - r, y - r, d, r * .14, "rgba(255,255,255,.9)");
+    box(x + r * .68, y - r, r * .32, d, "rgba(70,100,160,.28)");
+    box(x - r, y + r * .74, d, r * .26, "rgba(70,100,160,.22)");
+    c.strokeStyle = "rgba(60,80,130,.55)"; c.lineWidth = 2; c.strokeRect(x - r, y - r, d, d);
   }
-  function dot(x, y, r) {
-    c.fillStyle = "#151a26"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  function stick(x1, y1, x2, y2) {
+    for (let i = 0; i <= 8; i++) box(x1 + (x2 - x1) * i / 8 - 3, y1 + (y2 - y1) * i / 8 - 3, 7, 7, i % 2 ? "#6b4a2b" : "#55391f");
   }
 
   function snowman(t) {
     const join = Math.min(1, (t - man.t) / 800), e = join * join * (3 - 2 * join);
     const {x, R, r} = man, by = G - R, hy = headY();
-    sphere(x, by, R);
-    const px = man.from.x + (x - man.from.x) * e, py = man.from.y + (hy - man.from.y) * e - Math.sin(join * Math.PI) * 80;
-    sphere(px, py, r);
+    cube(x, by, R);
+    cube(man.from.x + (x - man.from.x) * e, man.from.y + (hy - man.from.y) * e - Math.sin(join * Math.PI) * 80, r);
     if (join < 1) return;
-    const a = Math.min(1, (t - man.t - 800) / 500), wave = Math.sin(t / 300) * 7;
-    c.globalAlpha = a;
-    line("#6b4529", 4, [[x - R * .8, by - R * .3], [x - R - 28, by - R * .8 + wave], [x - R - 42, by - R * .7 + wave]]);
-    line("#6b4529", 4, [[x + R * .8, by - R * .3], [x + R + 28, by - R * .8], [x + R + 38, by - R * 1.15]]);
-    // глаза и нос поворачиваются за курсором
-    const ang = Math.atan2(my - hy, mx - x), lx = Math.cos(ang) * r * .14, ly = Math.sin(ang) * r * .1;
-    dot(x - r * .3 + lx, hy - r * .22 + ly, r * .11); dot(x + r * .3 + lx, hy - r * .22 + ly, r * .11);
-    for (let i = -2; i <= 2; i++) dot(x + i * r * .17 + lx, hy + r * .52 - i * i * r * .04 + ly, r * .06);
-    c.fillStyle = "#f28c28"; c.beginPath();
-    c.moveTo(x + lx * 2, hy - r * .06); c.lineTo(x + (Math.cos(ang) < 0 ? -1 : 1) * Math.max(.5, Math.abs(Math.cos(ang))) * r * 1.05, hy + r * .1 + Math.sin(ang) * r * .5);
-    c.lineTo(x + lx * 2, hy + r * .2); c.fill();
-    dot(x, by - R * .4, R * .09); dot(x, by, R * .09); dot(x, by + R * .4, R * .09);
-    if (man.scarf) {
-      line("#c9303e", r * .35, [[x - r * .75, hy + r * .78], [x, hy + r], [x + r * .75, hy + r * .78]]);
-      line("#c9303e", r * .35, [[x + r * .4, hy + r], [x + r * .6 + wave / 3, hy + r * 2]]);
-      c.fillStyle = "#1c2030";
-      c.fillRect(x - r, hy - r * 1.02, r * 2, r * .25); c.fillRect(x - r * .6, hy - r * 2, r * 1.2, r);
-      c.fillStyle = "#c9303e"; c.fillRect(x - r * .6, hy - r * 1.25, r * 1.2, r * .23);
+    const wave = Math.round(Math.sin(t / 300) * 2) * 4, u = r / 6;
+    stick(x - R, by - R * .25, x - R - 36, by - R * .8 + wave);
+    stick(x + R, by - R * .25, x + R + 36, by - R * .9);
+    // глаза и нос следят за курсором
+    const ang = Math.atan2(my - hy, mx - x), lx = Math.cos(ang) * u * .8, ly = Math.sin(ang) * u * .6;
+    for (const side of [-1, 1]) box(x + side * u * 2.2 - u * .8 + lx, hy - u * 2.2 + ly, u * 1.6, u * 1.6, "#15161c");
+    for (let i = -2; i <= 2; i++) box(x + i * u * 1.25 - u * .45 + lx, hy + u * (3.4 - Math.abs(i) * .5) + ly, u * .9, u * .9, "#15161c");
+    for (let i = 0; i < 4; i++) {
+      const size = u * (1.9 - i * .3);
+      box(x + Math.cos(ang) * i * u * 1.1 - size / 2, hy + u * .6 + Math.sin(ang) * i * u * .7 - size / 2, size, size, i % 2 ? "#e0731b" : "#f28c28");
     }
-    c.globalAlpha = 1;
+    for (const k of [-.45, 0, .45]) box(x - R * .1, by + R * k - R * .1, R * .2, R * .2, "#1c1d24");
+    if (man.scarf) {
+      box(x - r - 3, hy + r - u, r * 2 + 6, u * 2, "#c9303e");
+      box(x + u * 1.5, hy + r + u, u * 2.2, u * 5 + wave / 2, "#a8222f");
+      box(x - r - u, hy - r - u, r * 2 + u * 2, u * 1.8, "#191b26");
+      box(x - u * 4, hy - r - u * 7, u * 8, u * 6, "#191b26");
+      box(x - u * 4, hy - r - u * 3, u * 8, u * 1.6, "#c9303e");
+    }
   }
 
   function draw(t) {
     c.clearRect(0, 0, W, H);
-    const B = 16, box = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-    // квадратная луна
-    if (W > 600) { box(W - 96, 36, 48, 48, "#fdf3c4"); box(W - 80, 52, 16, 16, "#eadb9a"); }
-    // ёлки по краям
-    for (const [tx, n] of [[40, 5], [112, 3], [W - 56, 6], [W - 150, 3]]) {
-      box(tx - 7, G - B * 2, 14, B * 2, "#5a3d2b");
-      for (let i = 0; i < n; i++) {
-        const w = (n - i) * B + B, y = G - B * 2 - (i + 1) * B;
-        box(tx - w / 2, y, w, B, i % 2 ? "#1f5c4a" : "#184a3c");
-        box(tx - w / 2, y, w, 4, "#dfeaff");
+    for (const [sx, sy] of stars) box(sx * W, sy * H, 2, 2, "rgba(255,255,255," + (.35 + .3 * Math.sin(t / 700 + sx * 40)) + ")");
+    if (W > 600) { box(W - 104, 32, 64, 64, "#f4f1d0"); box(W - 88, 48, 16, 16, "#d9d5ae"); box(W - 64, 72, 8, 8, "#d9d5ae"); }
+    // дальние холмы
+    for (let x = 0; x < W; x += 32) {
+      const h = 32 + Math.round((Math.sin(x / 190) + Math.sin(x / 67)) * 1.4 + 3) * 16;
+      box(x, G - h, 32, h, "#17234a"); box(x, G - h, 32, 8, "#5d70a0");
+    }
+    // ели из блоков
+    const L = 24;
+    for (const [tx, n] of [[52, 3], [W - 64, 4], [W - 250, 2]]) {
+      for (let i = 0; i < 2; i++) block(LOG, tx - L / 2, G - L * (i + 1), L);
+      for (let i = 0; i < n * 2; i++) {
+        const half = n - Math.floor(i / 2) - (i % 2), y = G - L * (i + 3);
+        for (let j = -half; j <= half; j++) {
+          block(LEAVES, tx + j * L - L / 2, y, L);
+          if (Math.abs(j) >= half - (i % 2 ? 0 : 1)) block(SNOW, tx + j * L - L / 2, y, L, 6);
+        }
       }
+      block(SNOW, tx - L / 2, G - L * (n * 2 + 3), L, 10);
     }
     for (const f of flakes) {
       f.y += f.r * .00045; f.x += Math.sin(t / 1400 + f.p) * .00025;
       if (f.y > 1) { f.y = -.01; f.x = Math.random(); }
       const d = Math.ceil(f.r) + 2;
-      box(Math.round(f.x * W), Math.round(f.y * H), d, d, "rgba(255,255,255,.8)");
+      box(f.x * W, f.y * H, d, d, "rgba(255,255,255,.8)");
     }
-    // земля из снежных блоков
-    for (let x = 0; x < W; x += B * 2) {
-      for (let y = G - 4; y < H; y += B * 2) {
-        box(x, y, B * 2, B * 2, ((x + y - G) / (B * 2)) & 1 ? "#dbe6fa" : "#e6eefc");
-        box(x + 6, y + 14, 6, 6, "#c8d6f0"); box(x + 20, y + 6, 4, 4, "#fff");
-      }
-      box(x, G - 4, B * 2, 5, "#fff");
+    for (let x = 0; x < W; x += 48) {
+      block(GROUND, x, G, 48);
+      block(DIRT, x, G + 48, 48);
+      box(x, G + 48, 48, H - G - 48, "rgba(0,0,0,.25)");
     }
 
     if (heap) {
       const k = (t - heap.t) / 4000;
       if (k >= 1) heap = null;
       else {
-        const h = 90 * (1 - k);
-        c.fillStyle = "#eef6ff"; c.beginPath(); c.moveTo(heap.x - 130, G + 5);
-        c.bezierCurveTo(heap.x - 50, G, heap.x - 35, G - h, heap.x, G - h);
-        c.bezierCurveTo(heap.x + 35, G - h, heap.x + 50, G, heap.x + 130, G + 5); c.fill();
+        const rows = Math.ceil(5 * (1 - k));
+        for (let i = 0; i < rows; i++)
+          for (let j = -(rows - i); j < rows - i; j++) block(SNOW, heap.x + j * 24, G - (i + 1) * 18, 24, 18);
       }
     }
     if (man) snowman(t);
@@ -283,11 +310,11 @@ setInterval(check, 60000);
       if (b !== held && b.y < G - b.r) {
         b.vy += .6; b.y = Math.min(G - b.r, b.y + b.vy);
       }
-      sphere(b.x, b.y, b.r);
+      cube(b.x, b.y, b.r);
     }
     if (!balls.length && !man && !heap) {
-      c.fillStyle = "#33547a"; c.font = "14px system-ui,sans-serif"; c.textAlign = "center";
-      c.fillText("Зажмите на снегу и катайте комок", W / 2, H - 20);
+      c.fillStyle = "#fff"; c.font = "14px MC,monospace"; c.textAlign = "center";
+      c.fillText("Зажмите на снегу и катайте комок", W / 2, H - 16);
     }
     requestAnimationFrame(draw);
   }
