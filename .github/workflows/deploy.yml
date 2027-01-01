@@ -18,6 +18,14 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - name: Скачать архив с модами из последнего релиза
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq length)
+          if [ "$count" != "0" ]; then
+            gh release download --pattern '*.zip' --dir packs
+          fi
       - run: python3 build.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

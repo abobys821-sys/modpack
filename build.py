@@ -9,6 +9,17 @@ shutil.rmtree(out, ignore_errors=True)
 shutil.copytree(root / "site", out)
 (out / "mods").mkdir()
 
+# архивы из последнего релиза (папка packs): берём из них только .jar
+(root / "mods").mkdir(exist_ok=True)
+for pack in sorted((root / "packs").glob("*.zip")):
+    with zipfile.ZipFile(pack) as z:
+        for item in z.infolist():
+            name = item.filename.replace("\\", "/").rsplit("/", 1)[-1]
+            if item.is_dir() or not name.endswith(".jar") or name.startswith("._"):
+                continue
+            with z.open(item) as src, open(root / "mods" / name, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+
 mods = []
 with zipfile.ZipFile(out / "modpack.zip", "w", zipfile.ZIP_STORED) as z:
     for f in sorted((root / "mods").glob("*.jar"), key=lambda p: p.name.lower()):
