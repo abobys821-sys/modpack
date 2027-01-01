@@ -5,26 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наш модпак</title>
 <style>
+  @font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;src:url(pixelify-sans-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+  @font-face{font-family:"Pixelify Sans";font-weight:600;font-display:swap;src:url(pixelify-sans-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+  @font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;src:url(pixelify-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+  @font-face{font-family:"Pixelify Sans";font-weight:600;font-display:swap;src:url(pixelify-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+  :root{--night:#101a3a;--dusk:#2d3f73;--snow:#eef4ff;--stone:#6f7686;--lantern:#ffc857;--pine:#1f5c4a}
   *{box-sizing:border-box}
-  html{background:#0a1630}
-  body{font-family:system-ui,sans-serif;color:#eef6ff;margin:0;min-height:100vh;padding:24px 16px 300px;
-       background:radial-gradient(ellipse at 75% 0,#2b5a8c 0,transparent 55%),linear-gradient(#081126,#173259 70%,#3d6390) fixed}
-  main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px;border-radius:20px;
-       background:rgba(14,28,54,.65);border:1px solid rgba(190,220,255,.22);backdrop-filter:blur(8px);
-       box-shadow:0 20px 60px rgba(0,0,0,.35);animation:rise .8s ease both}
-  @keyframes rise{from{opacity:0;transform:translateY(24px)}}
-  h1{margin-top:0;font-size:2.2rem;text-shadow:0 0 22px #8cc8ff}
-  a{color:#a9dcff}
-  .btn{display:inline-block;background:linear-gradient(135deg,#3f8fe0,#2fb59a);color:#fff;border:0;border-radius:12px;padding:12px 18px;margin:0 8px 8px 0;font:inherit;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
-  .btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(100,190,255,.45)}
-  #banner{background:rgba(255,200,70,.2);border:1px solid #ffd469;border-radius:12px;padding:12px;white-space:pre-line;animation:glow 1.6s ease-in-out infinite alternate}
-  @keyframes glow{to{box-shadow:0 0 24px rgba(255,212,105,.6)}}
-  ul{list-style:none;padding:0}
-  li{display:flex;justify-content:space-between;gap:12px;padding:10px;border-radius:10px;border-bottom:1px solid rgba(190,220,255,.15);overflow-wrap:anywhere;transition:background .2s,transform .2s;animation:rise .5s ease both}
-  li:hover{background:rgba(160,205,255,.14);transform:translateX(6px)}
+  html{background:var(--night)}
+  body{font-family:"Pixelify Sans",system-ui,monospace;color:var(--snow);margin:0;min-height:100vh;padding:28px 16px 300px;user-select:none;
+       background:linear-gradient(var(--night),var(--dusk)) fixed}
+  main{position:relative;z-index:1;max-width:720px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:clamp(2.4rem,9vw,4rem);font-weight:600;line-height:1.1;text-shadow:4px 4px 0 #050a1c}
+  #status{margin:0 0 20px;color:#b9c8ee}
+  .btn{display:inline-block;font:inherit;font-size:1.3rem;letter-spacing:.5px;color:#fff;text-decoration:none;cursor:pointer;
+       background:var(--stone);border:3px solid #0a0d18;box-shadow:inset 3px 3px 0 #a9b0c0,inset -3px -3px 0 #474d5c;padding:12px 18px;margin:0 8px 10px 0}
+  .btn:hover{background:#7d8ac0;color:#ffffa8}
+  .btn:active{box-shadow:inset -3px -3px 0 #a9b0c0,inset 3px 3px 0 #474d5c}
+  .btn:focus-visible,a:focus-visible{outline:3px solid var(--lantern);outline-offset:2px}
+  #banner{border:3px solid var(--lantern);background:#3a2f16;color:#ffe3a3;padding:12px;margin-bottom:12px;white-space:pre-line}
+  ul{list-style:none;margin:12px 0 0;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;
+     background:#c3c8d4;border:3px solid #0a0d18;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #6b7183}
+  #status,ul,#banner{font-family:system-ui,sans-serif}
+  ul:empty::after{content:"Пока пусто. Добавьте моды в папку mods.";grid-column:1/-1;color:#222a3d;text-align:center;padding:18px}
+  li{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:104px;padding:10px;background:#8b91a3;
+     box-shadow:inset 3px 3px 0 #4a5064,inset -3px -3px 0 #e8ebf2;overflow-wrap:anywhere;user-select:text}
+  li:hover{background:#a6adc2}
+  li a{color:#0d1226;font-weight:600;text-decoration:none}
+  li span{align-self:flex-end;font-size:.85rem;color:#0d1226}
   #winter{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-  body{user-select:none}
-  #ball{position:fixed;left:16px;bottom:64px;z-index:3}
+  #ball{position:fixed;left:16px;bottom:72px;z-index:3}
 </style>
 </head>
 <body>
@@ -232,17 +241,32 @@ setInterval(check, 60000);
 
   function draw(t) {
     c.clearRect(0, 0, W, H);
-    c.fillStyle = "rgba(255,255,255,.85)";
+    const B = 16, box = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    // квадратная луна
+    if (W > 600) { box(W - 96, 36, 48, 48, "#fdf3c4"); box(W - 80, 52, 16, 16, "#eadb9a"); }
+    // ёлки по краям
+    for (const [tx, n] of [[40, 5], [112, 3], [W - 56, 6], [W - 150, 3]]) {
+      box(tx - 7, G - B * 2, 14, B * 2, "#5a3d2b");
+      for (let i = 0; i < n; i++) {
+        const w = (n - i) * B + B, y = G - B * 2 - (i + 1) * B;
+        box(tx - w / 2, y, w, B, i % 2 ? "#1f5c4a" : "#184a3c");
+        box(tx - w / 2, y, w, 4, "#dfeaff");
+      }
+    }
     for (const f of flakes) {
       f.y += f.r * .00045; f.x += Math.sin(t / 1400 + f.p) * .00025;
       if (f.y > 1) { f.y = -.01; f.x = Math.random(); }
-      c.beginPath(); c.arc(f.x * W, f.y * H, f.r, 0, 7); c.fill();
+      const d = Math.ceil(f.r) + 2;
+      box(Math.round(f.x * W), Math.round(f.y * H), d, d, "rgba(255,255,255,.8)");
     }
-    const g = c.createLinearGradient(0, G - 10, 0, H);
-    g.addColorStop(0, "#f4f9ff"); g.addColorStop(1, "#a9c4e2"); c.fillStyle = g;
-    c.beginPath(); c.moveTo(0, H);
-    for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, G - 6 + Math.sin(x / 90) * 5);
-    c.lineTo(W, H); c.fill();
+    // земля из снежных блоков
+    for (let x = 0; x < W; x += B * 2) {
+      for (let y = G - 4; y < H; y += B * 2) {
+        box(x, y, B * 2, B * 2, ((x + y - G) / (B * 2)) & 1 ? "#dbe6fa" : "#e6eefc");
+        box(x + 6, y + 14, 6, 6, "#c8d6f0"); box(x + 20, y + 6, 4, 4, "#fff");
+      }
+      box(x, G - 4, B * 2, 5, "#fff");
+    }
 
     if (heap) {
       const k = (t - heap.t) / 4000;
